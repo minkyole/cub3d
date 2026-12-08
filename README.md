@@ -1,25 +1,70 @@
-# cub3D
+<div align="center">
 
-> 42 Seoul · 레이 캐스팅으로 만든 1인칭 3D 미로 렌더러 (C, MiniLibX) · 팀 프로젝트
+# 🧭 cub3D
 
-Wolfenstein 3D처럼 2D 격자 맵을 레이 캐스팅으로 1인칭 3D 화면에 그립니다.
-`.cub` 설정 파일에서 벽 텍스처, 바닥·천장 색, 맵을 읽어 렌더링합니다.
+**레이 캐스팅으로 그리는 1인칭 3D 미로**
 
-## 주요 기능
+![C](https://img.shields.io/badge/C-A8B9CC?style=for-the-badge&logo=c&logoColor=white)
+![MiniLibX](https://img.shields.io/badge/MiniLibX-4B4B4B?style=for-the-badge)
+![macOS](https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple&logoColor=white)
+![42 Seoul](https://img.shields.io/badge/42_Seoul-000000?style=for-the-badge&logo=42&logoColor=white)
 
-### Mandatory
-- **`.cub` 파서**: 방향별 벽 텍스처(NO/SO/WE/EA), 바닥·천장 RGB, 맵 파싱
-- **맵 검증**: 허용 문자 검사, 벽으로 닫힌 맵인지 검사, 플레이어 시작 위치와 방향
-- **레이 캐스팅**: DDA로 벽 충돌 지점을 찾고, 거리에 따라 벽 높이와 텍스처 좌표 계산
-- **이동과 회전**: 키 입력(W/A/S/D, ←/→)으로 이동과 시점 회전, 벽 충돌 처리
+*Wolfenstein 3D에서 영감을 받은 레이 캐스팅 렌더러 · 팀 프로젝트*
 
-### Bonus
-- **미니맵**
-- **문**: 열린 문과 닫힌 문 텍스처
-- **스프라이트**: 거리순 정렬과 깊이 버퍼를 이용한 스프라이트 렌더링
-- **마우스 시점 회전**
+</div>
 
-## 빌드 및 실행
+---
+
+## 📖 소개
+
+2D 격자 맵을 **DDA 레이 캐스팅**으로 1인칭 3D 화면에 그립니다.
+`.cub` 설정 파일에서 벽 텍스처, 바닥·천장 색, 맵을 읽어 실시간으로 렌더링합니다.
+
+## ✨ 주요 기능
+
+<table>
+<tr>
+<th width="50%">🧩 Mandatory</th>
+<th width="50%">🎁 Bonus</th>
+</tr>
+<tr>
+<td valign="top">
+
+- 📄 **`.cub` 파서**: 방향별 벽 텍스처(NO/SO/WE/EA), 바닥·천장 RGB
+- 🧱 **맵 검증**: 허용 문자, 벽으로 닫힌 맵, 시작 위치와 방향
+- 🔦 **DDA 레이 캐스팅**: 벽 충돌 지점, 거리, 벽 높이 계산
+- 🖼️ **텍스처 매핑**: 맞은 면과 위치에 맞는 텍셀 샘플링
+- 🎮 **이동·회전**: `W` `A` `S` `D` 이동, `←` `→` 회전, 벽 충돌
+
+</td>
+<td valign="top">
+
+- 🗺️ **미니맵**
+- 🚪 **문**: 열린 문 / 닫힌 문 텍스처
+- 🐦 **스프라이트**: 거리순 정렬 + 깊이 버퍼로 가림 처리
+- 🖱️ **마우스 시점 회전**
+
+</td>
+</tr>
+</table>
+
+## 🔁 렌더링 흐름
+
+```mermaid
+flowchart LR
+    A[.cub 파일] --> B[파서]
+    B --> C[맵 검증]
+    C --> D{게임 루프}
+    D --> E[키 · 마우스 입력]
+    E --> F[이동 · 회전]
+    F --> G[화면 열마다 광선 발사]
+    G --> H[DDA로 벽 충돌]
+    H --> I[거리로 벽 높이 계산]
+    I --> J[텍스처 매핑 후 그리기]
+    J --> D
+```
+
+## 🚀 빌드 및 실행
 
 ```bash
 make          # mandatory
@@ -27,19 +72,34 @@ make bonus    # bonus
 ./cub3D cub3d.cub
 ```
 
-## 구조
+| 키 | 동작 |
+|:---:|---|
+| `W` `A` `S` `D` | 앞 · 왼쪽 · 뒤 · 오른쪽 이동 |
+| `←` `→` | 시점 회전 |
+| 🖱️ 마우스 | 시점 회전 (bonus) |
+| `ESC` | 종료 |
+
+## 🗂️ 구조
 
 ```
-mandatory/   필수 파트 (parser, map validator, dda, draw_window, key 입력)
-bonus/       보너스 파트 (minimap, door, sprite, mouse 추가)
-libft/       자체 C 표준 라이브러리
+cub3d/
+├── mandatory/    필수 파트
+├── bonus/        미니맵 · 문 · 스프라이트 · 마우스
+└── libft/        자체 C 표준 라이브러리
 ```
+
+<details>
+<summary><b>파일별 역할 보기</b></summary>
 
 | 파일 | 역할 |
 |---|---|
 | `parser*.c`, `set_texture_path*.c`, `color*.c` | `.cub` 파일 파싱 |
 | `map_line_validator.c`, `map_structure_validator.c` | 맵 유효성 검사 |
 | `dda.c` | DDA 레이 캐스팅 |
-| `draw_window*.c` | 벽·바닥·천장 그리기, 텍스처 매핑 |
-| `key_press.c`, `move_command.c` | 입력과 이동 |
+| `draw_window*.c` | 벽 · 바닥 · 천장 그리기, 텍스처 매핑 |
+| `key_press.c`, `key_release.c`, `move_command.c` | 입력과 이동 |
+| `minimap_utils_bonus.c` | 미니맵 |
 | `sprite_*_bonus.c` | 스프라이트 정렬과 그리기 |
+| `mouse_bonus.c` | 마우스 시점 회전 |
+
+</details>
