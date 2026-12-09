@@ -65,7 +65,7 @@
 
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}} }%%
-flowchart LR
+flowchart TD
     A[.cub 파일] --> B[파서]
     B --> C[맵 검증]
     C --> D{게임 루프}
