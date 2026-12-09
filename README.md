@@ -64,6 +64,7 @@
 ## 🔁 렌더링 흐름
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}} }%%
 flowchart LR
     A[.cub 파일] --> B[파서]
     B --> C[맵 검증]
